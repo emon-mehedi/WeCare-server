@@ -2180,7 +2180,8 @@ const slotDateSchema = z
   .string()
   .trim()
   .refine((value) => !Number.isNaN(Date.parse(value)), 'Invalid date')
-  .transform((value) => normalizeSlotDate(value));
+  .transform((value) => normalizeSlotDate(value))
+  .refine((date) => isFutureSlotDate(date), 'Slot date must be a future date');
 
 const slotTimeSchema = z
   .string()
@@ -2263,6 +2264,15 @@ function normalizeSlotDate(value: unknown): Date {
   return new Date(
     Date.UTC(parsed.getUTCFullYear(), parsed.getUTCMonth(), parsed.getUTCDate()),
   );
+}
+
+function getTodayUtcDate(): Date {
+  const now = new Date();
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+}
+
+function isFutureSlotDate(date: Date): boolean {
+  return date.getTime() > getTodayUtcDate().getTime();
 }
 
 function parseSlotQueryDate(value: unknown): Date | undefined {

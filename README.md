@@ -6,10 +6,10 @@ WeCare Server is the backend API for the WeCare healthcare platform. It provides
 
 The entire server implementation is intentionally kept in the root `index.ts` file so the project can be deployed to Vercel as a single Express serverless entrypoint.
 
-- **Production API:** `https://we-care-server-murex.vercel.app`
-- **Health check:** `https://we-care-server-murex.vercel.app/api/v1/health`
-- **Production frontend:** `https://we-care-gamma-bay.vercel.app`
-- **Production CORS origin configured for:** `https://we-care-gamma-bay.vercel.app`
+- **Production API:** `https://we-care-server-rose.vercel.app`
+- **Health check:** `https://we-care-server-rose.vercel.app/api/v1/health`
+- **Production frontend:** `https://we-care-client-nu.vercel.app`
+- **Production CORS origin configured for:** `https://we-care-client-nu.vercel.app`
 
 ## Test Credentials
 
@@ -119,18 +119,18 @@ With a connected database, the response includes:
 | `NODE_ENV` | No | `development` or `production`. Vercel sets this automatically in production. |
 | `PORT` | No | Local listening port. Defaults to `5000`. Vercel ignores this value. |
 | `MONGODB_URI` | Yes for database-backed features | MongoDB Atlas connection string, for example `mongodb+srv://<user>:<password>@<cluster>.mongodb.net/we-care?retryWrites=true&w=majority`. Required for authentication and all database routes. |
-| `CORS_ORIGIN` | Recommended | Comma-separated list of allowed browser origins. Local example: `http://localhost:3000`. Production: `https://we-care-gamma-bay.vercel.app`. Avoid `*` when cookies/credentials are used. |
+| `CORS_ORIGIN` | Recommended | Comma-separated list of allowed browser origins. Local example: `http://localhost:3000`. Production: `https://we-care-client-nu.vercel.app`. Avoid `*` when cookies/credentials are used. |
 | `BETTER_AUTH_SECRET` | Yes | Random secret of at least 32 characters used by Better Auth. Store as an encrypted Vercel secret in production. |
-| `BETTER_AUTH_URL` | Yes | Public base URL of this API. Local: `http://localhost:5000`. Production: `https://we-care-server-murex.vercel.app`. |
+| `BETTER_AUTH_URL` | Yes | Public base URL of this API. Local: `http://localhost:5000`. Production: `https://we-care-server-rose.vercel.app`. |
 | `GOOGLE_CLIENT_ID` | Optional | Google OAuth client ID. Must be set together with `GOOGLE_CLIENT_SECRET`. |
-| `GOOGLE_CLIENT_SECRET` | Optional | Google OAuth client secret. In Google Cloud Console, set the authorized redirect URI to `https://we-care-server-murex.vercel.app/api/auth/callback/google` for production. |
+| `GOOGLE_CLIENT_SECRET` | Optional | Google OAuth client secret. In Google Cloud Console, set the authorized redirect URI to `https://we-care-server-rose.vercel.app/api/auth/callback/google` for production. |
 | `JWT_EXPIRES_IN` | No | JWT lifetime, defaults to `7d`. |
 | `IMGBB_API_KEY` | Optional | ImgBB API key used by profile image and signup image upload endpoints. |
 | `STRIPE_SECRET_KEY` | Optional | Stripe secret key. Use `sk_test_...` in test/sandbox mode or `sk_live_...` only for live production payments. Never expose it to the frontend. |
 | `STRIPE_WEBHOOK_SECRET` | Required for payment webhooks | Stripe signing secret (`whsec_...`) used to verify webhook signatures. Must match the endpoint/environment that sends the events. |
 | `STRIPE_CURRENCY` | No | Three-letter ISO currency code, defaults to `usd`. |
-| `STRIPE_SUCCESS_URL` | Recommended | Frontend success URL containing `{CHECKOUT_SESSION_ID}`, e.g. `https://we-care-gamma-bay.vercel.app/payment/success?session_id={CHECKOUT_SESSION_ID}`. |
-| `STRIPE_CANCEL_URL` | Recommended | Frontend cancel URL, e.g. `https://we-care-gamma-bay.vercel.app/payment/cancel`. |
+| `STRIPE_SUCCESS_URL` | Recommended | Frontend success URL containing `{CHECKOUT_SESSION_ID}`, e.g. `https://we-care-client-nu.vercel.app/payment/success?session_id={CHECKOUT_SESSION_ID}`. |
+| `STRIPE_CANCEL_URL` | Recommended | Frontend cancel URL, e.g. `https://we-care-client-nu.vercel.app/payment/cancel`. |
 | `OPENAI_API_KEY` | Optional | OpenAI or compatible provider API key for the AI Health Assistant. Keep server-side only. |
 | `OPENAI_MODEL` | No | Model name, defaults to `gpt-4o-mini`. |
 | `OPENAI_BASE_URL` | Optional | Override API base URL for compatible providers. Leave empty for OpenAI. |
@@ -349,12 +349,12 @@ Production credentials such as `MONGODB_URI` and `BETTER_AUTH_SECRET` are stored
 Useful production values:
 
 ```text
-BETTER_AUTH_URL=https://we-care-server-murex.vercel.app
-CORS_ORIGIN=https://we-care-gamma-bay.vercel.app
+BETTER_AUTH_URL=https://we-care-server-rose.vercel.app
+CORS_ORIGIN=https://we-care-client-nu.vercel.app
 JWT_EXPIRES_IN=7d
 STRIPE_CURRENCY=usd
-STRIPE_SUCCESS_URL=https://we-care-gamma-bay.vercel.app/payment/success?session_id={CHECKOUT_SESSION_ID}
-STRIPE_CANCEL_URL=https://we-care-gamma-bay.vercel.app/payment/cancel
+STRIPE_SUCCESS_URL=https://we-care-client-nu.vercel.app/payment/success?session_id={CHECKOUT_SESSION_ID}
+STRIPE_CANCEL_URL=https://we-care-client-nu.vercel.app/payment/cancel
 OPENAI_MODEL=gpt-4o-mini
 ```
 
@@ -373,7 +373,7 @@ If the production domain changes, update `BETTER_AUTH_URL`, `CORS_ORIGIN`, the G
 Set `CORS_ORIGIN` to the frontend's browser origin. Multiple origins can be comma-separated:
 
 ```text
-CORS_ORIGIN=https://we-care-gamma-bay.vercel.app
+CORS_ORIGIN=https://we-care-client-nu.vercel.app
 ```
 
 For local development, use `http://localhost:3000`. Cookies are enabled on CORS responses, so avoid wildcard origins in production.
@@ -383,14 +383,14 @@ For local development, use `http://localhost:3000`. Cookies are enabled on CORS 
 If enabling Google sign-in, create an OAuth client in Google Cloud Console and authorize the redirect URI:
 
 ```text
-https://we-care-server-murex.vercel.app/api/auth/callback/google
+https://we-care-server-rose.vercel.app/api/auth/callback/google
 ```
 
 Set both `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in Vercel production. If both are omitted, Google sign-in is disabled cleanly.
 
 ### 5. Stripe Webhook and Test/Production Settings
 
-1. Create a Stripe webhook endpoint in the Stripe Dashboard for `https://we-care-server-murex.vercel.app/api/payments/webhook` (aliases: `/api/payments/stripe/webhook`, `/api/webhooks/stripe`, `/api/v1/payments/webhook`).
+1. Create a Stripe webhook endpoint in the Stripe Dashboard for `https://we-care-server-rose.vercel.app/api/payments/webhook` (aliases: `/api/payments/stripe/webhook`, `/api/webhooks/stripe`, `/api/v1/payments/webhook`).
 2. Subscribe to at least `checkout.session.completed`, `payment_intent.payment_failed`, and `checkout.session.expired`.
 3. Copy the endpoint signing secret to `STRIPE_WEBHOOK_SECRET` in the matching Vercel environment.
 4. Use Stripe **test mode** keys (`sk_test_...` and the test webhook secret) for test/sandbox deployments. Switch to live keys only when ready for real payments.
@@ -406,8 +406,8 @@ Never put Stripe secret keys, webhook secrets, or other credentials in frontend 
 ### 6. Post-Deploy Verification
 
 ```bash
-vercel curl https://we-care-server-murex.vercel.app/api/v1/health
-curl https://we-care-server-murex.vercel.app/api/v1/health
+vercel curl https://we-care-server-rose.vercel.app/api/v1/health
+curl https://we-care-server-rose.vercel.app/api/v1/health
 ```
 
 Expected when fully configured: HTTP 200 with `{"success":true,"status":"ok","database":"connected",...}`. If the public request redirects to Vercel login, disable Vercel Authentication/Deployment Protection for public API access. If `/api/v1/health` returns database `"disconnected"`, add `MONGODB_URI` to Vercel production and redeploy, then verify Atlas network access.
