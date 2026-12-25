@@ -3105,6 +3105,66 @@ async function uploadProfileImage(
   }
 }
 
+const REGISTRATION_UPLOAD_WINDOW_MS = 15 * 60 * 1000;
+const REGISTRATION_UPLOAD_MAX_REQUESTS = 20;
+const registrationUploadAttempts = new Map<string, number[]>();
+
+function limitRegistrationImageUploads(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): void {
+  const now = Date.now();
+  const clientKey = req.ip || req.socket.remoteAddress || 'unknown';
+  const recentAttempts = (registrationUploadAttempts.get(clientKey) ?? []).filter(
+    (timestamp) => now - timestamp < REGISTRATION_UPLOAD_WINDOW_MS,
+  );
+
+  if (recentAttempts.length >= REGISTRATION_UPLOAD_MAX_REQUESTS) {
+    res.status(429).json({
+      success: false,
+      message: 'Too many image uploads. Please try again later.',
+    });
+    return;
+  }
+
+  recentAttempts.push(now);
+  registrationUploadAttempts.set(clientKey, recentAttempts);
+
+  if (registrationUploadAttempts.size > 1000) {
+    for (const [key, timestamps] of registrationUploadAttempts) {
+      if (timestamps.every((ts) => now - ts >= REGISTRATION_UPLOAD_WINDOW_MS)) {
+        registrationUploadAttempts.delete(key);
+      }
+    }
+  }
+
+  next();
+}
+
+async function uploadRegistrationImage(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    if (!req.file) {
+      next(httpError(400, 'Profile image file is required'));
+      return;
+    }
+
+    const profileImageUrl = await uploadImageToImgBB(req.file);
+
+    res.status(200).json({
+      success: true,
+      message: 'Profile image uploaded successfully',
+      profileImageUrl,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
 const profileRouter = express.Router();
 
 profileRouter.use(requireAuth);
@@ -9477,6 +9537,12 @@ healthRouter.get('/', getHealth);
 const authRouter = express.Router();
 
 authRouter.get('/me', requireAuth, getCurrentUser);
+authRouter.post(
+  '/image',
+  limitRegistrationImageUploads,
+  profileImageUpload.single('image'),
+  uploadRegistrationImage,
+);
 
 const apiRouter = express.Router();
 

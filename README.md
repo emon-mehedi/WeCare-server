@@ -15,9 +15,9 @@ The entire server implementation is intentionally kept in the root `index.ts` fi
 
 | Role | Email | Password |
 | --- | --- | --- |
-| Admin | `admin@caresync.com` | `Admin@1234` |
-| Doctor / Operator | `doctor@wecare.health` | `Doctor@1234` |
-| Patient | `patient@wecare.health` | `Patient@1234` |
+| Admin | `admin@wecare.com` | `NoEntry121` |
+| Doctor / Operator | `operator@wecare.com` | `NoEntry121` |
+| Patient | `patient@wecare.com` | `NoEntry121` |
 
 The operator account has a verified Cardiology doctor profile with upcoming consultation slots. Admin accounts cannot be created through public registration; use the seeded admin account above.
 
@@ -125,7 +125,7 @@ With a connected database, the response includes:
 | `GOOGLE_CLIENT_ID` | Optional | Google OAuth client ID. Must be set together with `GOOGLE_CLIENT_SECRET`. |
 | `GOOGLE_CLIENT_SECRET` | Optional | Google OAuth client secret. In Google Cloud Console, set the authorized redirect URI to `https://we-care-server-murex.vercel.app/api/auth/callback/google` for production. |
 | `JWT_EXPIRES_IN` | No | JWT lifetime, defaults to `7d`. |
-| `IMGBB_API_KEY` | Optional | ImgBB API key used by profile image upload endpoints. |
+| `IMGBB_API_KEY` | Optional | ImgBB API key used by profile image and signup image upload endpoints. |
 | `STRIPE_SECRET_KEY` | Optional | Stripe secret key. Use `sk_test_...` in test/sandbox mode or `sk_live_...` only for live production payments. Never expose it to the frontend. |
 | `STRIPE_WEBHOOK_SECRET` | Required for payment webhooks | Stripe signing secret (`whsec_...`) used to verify webhook signatures. Must match the endpoint/environment that sends the events. |
 | `STRIPE_CURRENCY` | No | Three-letter ISO currency code, defaults to `usd`. |
@@ -183,6 +183,13 @@ Public registration allows `patient` and `operator`; public `admin` registration
 | `GET` | `/api/v1/profile/:userId` | Self or admin | Get a user profile |
 | `PATCH` | `/api/v1/profile/:userId` | Self or admin | Update a user profile |
 | `POST` | `/api/v1/profile/:userId/image` | Self or admin | Upload a user profile image |
+
+#### Auth
+
+| Method | Endpoint | Access | Purpose |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/auth/me` | Authenticated | Get current user |
+| `POST` | `/api/v1/auth/image` | Public (rate-limited) | Upload a signup profile image to ImgBB (`image` multipart field); returns `profileImageUrl` to pass as `image` to `/api/auth/sign-up/email` |
 
 #### Doctors, Specialists, Departments, Specialties
 
